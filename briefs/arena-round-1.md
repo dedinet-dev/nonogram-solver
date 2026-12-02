@@ -100,6 +100,25 @@ a result.
 - **Scoring is binary per puzzle.** A 99%-correct grid earns the same 0
   as a blank one. Never trade a solve for bytes.
 
+## Round 2 addendum (learned from round 1's deal)
+
+Round 1 dealt two workers who shipped nothing: one committed the
+court's own output files as its deliverable; the other regressed and
+dissolved. Hence, in plain words:
+
+- **The deliverable is `main.ts` and only `main.ts`.** The court now
+  writes its run outputs to a temp directory outside this repo —
+  solution grids produced by running the solver are exhaust, not work,
+  and a diff full of them is an empty deliverable.
+- **The program's real names** (use them; invented vocabulary is a
+  tell): the line solver is `sL`; beliefs come from the cavity-BP run
+  with snapshots; `decimate` fixes cells in belief order; the DFS
+  finisher and its batch search close the puzzle. The fat reference's
+  strategies are named `'bp'` and `'conf'` in its source.
+- If an edit fails because the exact text was not found, re-read the
+  file and match its actual bytes — the base is densely packed, and
+  guessing at its whitespace burns the round.
+
 ## What happens to the winner
 
 The winning state is re-courted at home on fresh sets this arena never

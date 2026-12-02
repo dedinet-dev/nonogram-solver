@@ -14,8 +14,9 @@
 //     solved, per puzzle, on every set (vectors.json), (c) no set wall over
 //     60 s on this machine. Exit 0 = PASS, 1 = FAIL.
 import { spawn } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, rmSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -23,7 +24,10 @@ const args = process.argv.slice(2);
 const record = args.includes('--record');
 const solver = args.find((a) => !a.startsWith('--')) ?? join(root, 'main.ts');
 const setsDir = join(root, 'sets');
-const outRoot = join(root, '.court-out');
+// Run outputs live OUTSIDE the repo tree (a temp dir), never inside it:
+// anything the court writes into the repo can be swept into a deliverable
+// diff and mistaken for work. Exhaust belongs in /tmp.
+const outRoot = mkdtempSync(join(tmpdir(), 'nono-court-'));
 
 function readPuzzle(text) {
   const lines = text.trim().split('\n');
