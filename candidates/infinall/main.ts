@@ -64,29 +64,29 @@ function proj(b,L){
     if(e===L)v=Gr[(j+1)*Q+L];
     else if(A[e]!==1)v=Gr[(j+1)*Q+e+1]}}
   Gr[j*Q+i]=v}
- DF.fill(0,0,L+1);
- for(let j=0;j<k;j++){
-  const len=b[j],base=j*LS;let n=0;
-  for(let s=0;s+len<=L;s++){
-   if(!Fr[j*Q+s])continue;
-   const e=s+len;
-   if(PE[e]!==PE[s])continue;
-   const g=e===L?Gr[(j+1)*Q+L]:(A[e]!==1?Gr[(j+1)*Q+e+1]:0);
-   if(!g)continue;
-   SS[base+n++]=s;
-   DF[s]++;DF[e]--}
-  SC[j]=n;
-  if(n===0)return 0}
- // CF from the block-cover difference array; CE by walking the gap states.
- let run=0;
- for(let c=0;c<L;c++){run+=DF[c];CF[c]=run>0?1:0}
- for(let c=0;c<L;c++){
-  if(A[c]===1){CE[c]=0;continue}
-  let e=0;
-  for(let j=0;j<=k;j++)if(Fr[j*Q+c]&&Gr[j*Q+c+1]){e=1;break}
-  CE[c]=e}
- for(let c=0;c<L;c++)if(A[c]===1)CF[c]=1;
- return 1}
+ DF.fill(0,0,L+1);CE.fill(0,0,L);
+for(let j=0;j<k;j++){
+ const len=b[j],base=j*LS;let n=0;
+ for(let s=0;s+len<=L;s++){
+  if(!Fr[j*Q+s])continue;
+  const e=s+len;
+  if(PE[e]!==PE[s])continue;
+  const g=e===L?Gr[(j+1)*Q+L]:(A[e]!==1?Gr[(j+1)*Q+e+1]:0);
+  if(!g)continue;
+  SS[base+n++]=s;
+  DF[s]++;DF[e]--;
+  if(e<L)CE[e]=1}
+ SC[j]=n;
+ if(n===0)return 0}
+// CF from the block-cover difference array. CE = separator cells (above)
+// plus cells skipped as free gaps: state (j,c) -> (j,c+1).
+let run=0;
+for(let c=0;c<L;c++){run+=DF[c];CF[c]=run>0?1:0}
+for(let c=0;c<L;c++){
+ if(A[c]===1){CE[c]=0;CF[c]=1;continue}
+ if(CE[c])continue;
+ for(let j=0;j<=k;j++)if(Fr[j*Q+c]&&Gr[j*Q+c+1]){CE[c]=1;break}}
+return 1}
 
 // ---- grid state -----------------------------------------------------------
 // g: Int8Array(N) with 0 unknown, 1 filled, 2 empty.
@@ -114,10 +114,8 @@ function prop(g,seed){
    if(!f&&!e)return 0;
    const v=f?1:2;
    if(isR)g[l*W+i]=v;else g[i*W+(l-H)]=v;
-   const x=isR?H+i:l-H,y=isR?l:i;
-   const c1=isR?x:y,c2=isR?y:x;
-   if(!IQ[c1]){IQ[c1]=1;stack.push(c1)}
-   if(!IQ[c2]){IQ[c2]=1;stack.push(c2)}}}
+   const c1=isR?H+i:i;
+if(!IQ[c1]){IQ[c1]=1;stack.push(c1)}}}
  return 1}
 
 // ---- branching ------------------------------------------------------------
