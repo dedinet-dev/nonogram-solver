@@ -328,3 +328,45 @@ early. The author's own tuning ladder names the next rung (PCAP
 stop rule, the ceiling is real: this family tops out in the low thirties
 and the gap to 59 is three engines wide. Whether to climb the ladder is
 the owner's call.
+
+
+---
+
+## Diagnostic — 2026-12-04, after run 4 (sidE, at the author's direction)
+
+The author's arithmetic objection to the run-4 reading above was correct:
+set-e's 4.9 s wall implies ~1.13e9 total work, less than one big's cap, so
+set-e's bigs cannot have starved. Per his prescription, the candidate was
+instrumented behind MAKEFUN_DEBUG (stderr line per puzzle: budget, work
+used, frac = used/budget, solved) with zero behaviour change — the court
+reproduced run 4 exactly (30/60, byte-identical rerun). The court does not
+forward candidate stderr, so the frac table was gathered by direct
+per-set runs. A second pass with the per-puzzle catch made to name its
+exception completed the picture.
+
+**Result: every one of the 30 misses is accounted for, in two modes.**
+
+- **19 misses are a swallowed `RangeError: Maximum call stack size
+  exceeded`.** The recursive `search()` overflows the stack; the
+  per-puzzle catch writes a blank and says nothing. Practice i008, i009;
+  set-a i005, i010; set-b i007, i008, i010; set-c i007, i008, i010;
+  set-d i006, i007, i008, i010; set-e i006, i007, i008, i009, i010.
+  Their fracs run 0.096–0.816 — they die whenever the tree grows deep,
+  at any point in the budget.
+- **11 misses are genuinely budget-bound (frac = 1.000):** practice
+  i005, i007, i010; set-a i007, i008, i009; set-b i006, i009; set-c
+  i005, i009; set-d i009.
+
+The remaining bigs that neither overflowed nor solved spent 0.10–0.45 of
+budget before their trees died by the same overflow in a sibling branch
+or exhausted the domain loop — no third mode was observed.
+
+**Reading (sidE):** the run-4 "starvation" diagnosis is withdrawn — it
+fit the slowest set and was wrong for the other five. The stop rule has
+NOT fairly fired: nearly two-thirds of the misses never received the
+budget the notes claimed. The warranted next step is one bug-fix run —
+remove the recursion ceiling (iterative search, or an equivalent
+restructure) — not a tuning run and not the budget-shape patch, which
+the author had already shown cannot pay against an exponential tree.
+Instrumentation was reverted after measurement; the candidate file is
+byte-identical to run 4 (12,682 B).
