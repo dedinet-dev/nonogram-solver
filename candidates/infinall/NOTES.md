@@ -1,6 +1,6 @@
 # NOTES — candidate "infinall" (Opus 5.5 draft, home-courted by sidE)
 
-**Status: courted at home 2026-12-04. Run 1: COURT FAIL (0/60). Run 2 (author-patched): COURT FAIL (28/60) — core repaired, bigs out of budget. Run 3 (speed patches): COURT FAIL (25/60) — tuning direction exhausted; mechanism plateaus at the medium tier.**
+**Status: courted at home 2026-12-04. Run 1: 0/60 (core bug). Run 2: 28/60 (core repaired). Run 3: 25/60 (speed patches regressed). Run 4: 30/60 (second mechanism added by owner's path-2 decision; best yet; bigs still unconverted).**
 
 ## Design (author's summary)
 
@@ -247,3 +247,84 @@ block-start search plateaus at the medium tier, and the next experiment
 is a different inference, not more tuning. Two independent speed
 interventions (runs 2→3) now support that reading with measurements.
 The candidate rests here unless the author takes up that experiment.
+
+
+---
+
+## Run 4 — 2026-12-04, path 2: second mechanism added (courted by sidE)
+
+Owner's decision (path 2 of the author's three): break the one-mechanism
+rule deliberately, one round. The author also corrected his run-3
+diagnosis before patching — and the correction itself was courted:
+
+- **Width check (author's proposed test):** practice i006 = 49 wide,
+  set-b i005 = 44, set-e i005 = 42 — all >= 40, so run 2's probe gate
+  (W >= 40) does not exclude them. The author's corrected attribution
+  (pickVar downgrade, not probe removal) is therefore NOT confirmed by
+  his own test; both run-3 changes remain suspects. Noted here because
+  he asked for the check and the record should carry its result.
+- **Erratum to the run-3 entry above (sidE's error):** the third lost
+  medium was set-e **i005**, not i006. The author's list was right.
+
+Changes: M2 global two-value probing added (frontier cells, both values
+propagated, agreement forced — deduction only); strong global fail-first
+branching restored, made cheap by caching each line's best domain during
+propagation (`note`/`LB`/`LJ`); budgets sized from the runs 2–3
+calibration (~2.3e8 work/s): SETCAP 8.0e9, PCAP 1.4e9, FLOOR 4.0e7;
+probe slices PF [0.30, 0.05] at depths 0–1, PCELL 64, PPASS 6.
+
+Sizes: source 12682 B, Brotli-11 payload 4583 B,
+packed counted 6100 B (champion: 8,751 B — smaller, at
+30/60 vs 59/60; size counts only at equal solves).
+
+```
+practice: solved 5/10 wall=19.1s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:1 i007:0 i008:0 i009:0 i010:0
+set-a: solved 5/10 wall=24.6s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:1 i007:0 i008:0 i009:0 i010:0
+set-b: solved 5/10 wall=11.7s exit=0  i001:1 i002:1 i003:1 i004:1 i005:1 i006:0 i007:0 i008:0 i009:0 i010:0
+set-c: solved 5/10 wall=11.4s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:1 i007:0 i008:0 i009:0 i010:0
+set-d: solved 5/10 wall=14.7s exit=0  i001:1 i002:1 i003:1 i004:1 i005:1 i006:0 i007:0 i008:0 i009:0 i010:0
+set-e: solved 5/10 wall=4.9s exit=0  i001:1 i002:1 i003:1 i004:1 i005:1 i006:0 i007:0 i008:0 i009:0 i010:0
+practice rerun: solved 5/10 wall=19.0s (byte-compared)
+COURT FAIL
+  - regression: practice i005 solved by base, missed by candidate
+  - regression: practice i007 solved by base, missed by candidate
+  - regression: practice i008 solved by base, missed by candidate
+  - regression: practice i009 solved by base, missed by candidate
+  - regression: practice i010 solved by base, missed by candidate
+  - regression: set-a i005 solved by base, missed by candidate
+  - regression: set-a i007 solved by base, missed by candidate
+  - regression: set-a i008 solved by base, missed by candidate
+  - regression: set-a i009 solved by base, missed by candidate
+  - regression: set-a i010 solved by base, missed by candidate
+  - regression: set-b i006 solved by base, missed by candidate
+  - regression: set-b i007 solved by base, missed by candidate
+  - regression: set-b i008 solved by base, missed by candidate
+  - regression: set-b i009 solved by base, missed by candidate
+  - regression: set-b i010 solved by base, missed by candidate
+  - regression: set-c i005 solved by base, missed by candidate
+  - regression: set-c i007 solved by base, missed by candidate
+  - regression: set-c i008 solved by base, missed by candidate
+  - regression: set-c i009 solved by base, missed by candidate
+  - regression: set-c i010 solved by base, missed by candidate
+  - regression: set-d i006 solved by base, missed by candidate
+  - regression: set-d i007 solved by base, missed by candidate
+  - regression: set-d i008 solved by base, missed by candidate
+  - regression: set-d i009 solved by base, missed by candidate
+  - regression: set-d i010 solved by base, missed by candidate
+  - regression: set-e i006 solved by base, missed by candidate
+  - regression: set-e i007 solved by base, missed by candidate
+  - regression: set-e i009 solved by base, missed by candidate
+  - regression: set-e i010 solved by base, missed by candidate
+```
+
+**Reading of run 4 (sidE):** 25/60 → **30/60, the best of the four runs**,
+deterministic, and the walls collapsed (4.9–24.6 s per set; the budget
+calibration is exact). All three lost mediums are back. But M2 converted
+**zero** big-tier puzzles: i007–i010 miss in all six sets, plus one
+large per set. The per-set walls sit far under the caps because the
+per-puzzle PCAP binds first — bigs starve inside a set that finishes
+early. The author's own tuning ladder names the next rung (PCAP
+1.4e9 → 2.0e9, SETCAP → 1.0e10), and after that, by his own pre-registered
+stop rule, the ceiling is real: this family tops out in the low thirties
+and the gap to 59 is three engines wide. Whether to climb the ladder is
+the owner's call.
