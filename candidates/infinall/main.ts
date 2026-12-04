@@ -18,7 +18,7 @@ const IN=process.env.MAKEFUN_INPUT_DIR??process.argv[2]??'/input';
 const OUT=process.env.MAKEFUN_OUTPUT_DIR??process.argv[3]??'/output';
 
 // The two tuning knobs. Work units are DP state visits (see WORK charges).
-const SETCAP=5.0e9,PCAP=1.0e9,FLOOR=3.0e7,PSHARE=0.30,PPASS=24,PMAX=8;
+const SETCAP=1.5e10,PCAP=3.0e9,FLOOR=5.0e7;
 
 let W=0,H=0,N=0,LS=0,RC=[],CC=[];
 let WORK=0,CAP=0,ABORT=0;
@@ -122,21 +122,23 @@ if(!IQ[c1]){IQ[c1]=1;stack.push(c1)}}}
 // Smallest surviving block-start domain across all lines; ties to the longest
 // block, then lowest line index. Returns null when every line is determined.
 function pickVar(g){
- let bl=-1,bj=-1,bn=1e9,blen=-1;
+ let bl=-1,bu=1<<30;
  for(let l=0;l<H+W;l++){
-  const isR=l<H,L=readLine(g,l),b=isR?RC[l]:CC[l-H];
-  if(b.length===0)continue;
+  const isR=l<H,L=isR?W:H;
   let unk=0;
-  for(let i=0;i<L;i++)if(A[i]===0)unk++;
-  if(unk===0)continue;
-  if(!proj(b,L))return undefined;
-  for(let j=0;j<b.length;j++){
-   const n=SC[j];
-   if(n<2)continue;
-   if(n<bn||(n===bn&&b[j]>blen)){bn=n;bl=l;bj=j;blen=b[j]}}}
+  if(isR){const o=l*W;for(let i=0;i<L;i++)if(g[o+i]===0)unk++}
+  else{const x=l-H;for(let i=0;i<L;i++)if(g[i*W+x]===0)unk++}
+  if(unk>0&&unk<bu){bu=unk;bl=l}}
  if(bl<0)return null;
  const isR=bl<H,L=readLine(g,bl),b=isR?RC[bl]:CC[bl-H];
+ if(b.length===0)return null;
  if(!proj(b,L))return undefined;
+ let bj=-1,bn=1<<30,blen=-1;
+ for(let j=0;j<b.length;j++){
+  const n=SC[j];
+  if(n<2)continue;
+  if(n<bn||(n===bn&&b[j]>blen)){bn=n;bj=j;blen=b[j]}}
+ if(bj<0)return null;
  const dom=[];
  for(let i=0;i<SC[bj];i++)dom.push(SS[bj*LS+i]);
  return{line:bl,blk:bj,len:b[bj],L,dom}}
@@ -154,9 +156,10 @@ function assign(g,v,s){
  if(s+v.len<L&&!set(s+v.len,2))return 0;
  return 1}
 
-function seedsFor(v){
+function seedsFor(v,s){
  const isR=v.line<H,out=[v.line];
- for(let i=0;i<v.L;i++)out.push(isR?H+i:i);
+ const lo=Math.max(0,s-1),hi=Math.min(v.L,s+v.len+1);
+ for(let i=lo;i<hi;i++)out.push(isR?H+i:i);
  return out}
 
 let LIMIT=0;
@@ -170,62 +173,13 @@ function search(g){
   if(WORK>CAP){ABORT=1;return null}
   const c=g.slice();
   if(!assign(c,v,v.dom[d]))continue;
-  const r=prop(c,seedsFor(v));
+  const r=prop(c,seedsFor(v,v.dom[d]));
   if(r===2){ABORT=1;return null}
   if(r===0)continue;
   const out=search(c);
   if(out)return out;
   if(ABORT)return null}
  return null}
-
-// ---- stall breaker --------------------------------------------------------
-// One-ply lookahead on the same projection domains. For each block whose start
-// domain has 2..PMAX values, test every value: a value whose propagation
-// contradicts is removed, and cells on which all survivors agree are forced.
-// Pure deduction - it only ever writes cells true in every completion.
-function probe(g){
- let total=0;
- for(let pass=0;pass<PPASS;pass++){
-  if(WORK>CAP){ABORT=1;return total}
-  let gained=0;
-  for(let l=0;l<H+W;l++){
-   if(WORK>CAP){ABORT=1;return total}
-   const isR=l<H,L=readLine(g,l),b=isR?RC[l]:CC[l-H];
-   if(b.length===0)continue;
-   let unk=0;
-   for(let i=0;i<L;i++)if(A[i]===0)unk++;
-   if(unk===0)continue;
-   if(!proj(b,L))return -1;
-   const doms=[];
-   for(let j=0;j<b.length;j++){
-    const n=SC[j];
-    if(n<2||n>PMAX)continue;
-    const d=[];
-    for(let i=0;i<n;i++)d.push(SS[j*LS+i]);
-    doms.push([j,b[j],d])}
-   for(let q=0;q<doms.length;q++){
-    if(WORK>CAP){ABORT=1;return total}
-    const[j,len,d]=doms[q];
-    const v={line:l,blk:j,len,L,dom:d};
-    let agree=null,alive=0;
-    for(let t=0;t<d.length;t++){
-     const c=g.slice();
-     if(!assign(c,v,d[t]))continue;
-     const r=prop(c,seedsFor(v));
-     if(r===2){ABORT=1;return total}
-     if(r===0)continue;
-     alive++;
-     if(!agree)agree=c;
-     else for(let i=0;i<N;i++)if(agree[i]!==c[i])agree[i]=0}
-    if(alive===0)return -1;
-    if(!agree)continue;
-    let got=0;
-    for(let i=0;i<N;i++)if(g[i]===0&&agree[i]!==0){g[i]=agree[i];got++}
-    if(got){
-     gained+=got;total+=got;
-     if(prop(g,null)!==1)return ABORT?total:-1}}}
-  if(!gained)break}
- return total}
 
 // ---- per-puzzle driver ----------------------------------------------------
 function solve(p,budget){
@@ -234,28 +188,12 @@ function solve(p,budget){
  WORK=0;CAP=budget;ABORT=0;
  const g=new Int8Array(N);
  const r=prop(g,null);
- if(r===0)return null;
- if(r===2)return null;
+ if(r!==1)return null;
  let done=1;
  for(let i=0;i<N;i++)if(g[i]===0){done=0;break}
  if(done)return g;
- // Stall path: if plain projection left a lot open, spend a slice of the
- // budget on lookahead before search. Cheap puzzles never reach it.
- let unk=0;
- for(let i=0;i<N;i++)if(g[i]===0)unk++;
- if(unk>N*0.25&&W>=40){
-  const save=CAP;
-  CAP=Math.min(budget,WORK+Math.floor(budget*PSHARE));
-  const pr=probe(g);
-  CAP=save;
-  if(pr===-1)return null;
-  ABORT=0;
-  let d2=1;
-  for(let i=0;i<N;i++)if(g[i]===0){d2=0;break}
-  if(d2)return g}
  ABORT=0;
- const out=search(g);
- return out}
+ return search(g)}
 
 // ---- verification: the court's own definition -----------------------------
 function runs(get,L){

@@ -1,6 +1,6 @@
 # NOTES — candidate "infinall" (Opus 5.5 draft, home-courted by sidE)
 
-**Status: courted at home 2026-12-04. Run 1: COURT FAIL (0/60). Run 2 (author-patched): COURT FAIL (28/60) — core repaired, bigs out of budget.**
+**Status: courted at home 2026-12-04. Run 1: COURT FAIL (0/60). Run 2 (author-patched): COURT FAIL (28/60) — core repaired, bigs out of budget. Run 3 (speed patches): COURT FAIL (25/60) — tuning direction exhausted; mechanism plateaus at the medium tier.**
 
 ## Design (author's summary)
 
@@ -176,3 +176,74 @@ What remains is not correctness but scale: projection-core search speed
 and budget allocation on 40+ grids — the same wall every engine in this
 repo's history has hit, and the thing the champion's extra machinery
 exists to climb.
+
+
+---
+
+## Run 3 — 2026-12-04, after the author's three speed patches (courted by sidE)
+
+Author's changes, applied verbatim at home: (1) `pickVar` rewritten — one
+projection per node on the most-constrained line instead of re-projecting
+all H+W lines; (2) `seedsFor` narrowed to crossings of cells actually
+written; (3) probe deleted, budgets raised (SETCAP 1.5e10, PCAP 3.0e9,
+FLOOR 5.0e7). Source shrank to 9121 B (probe removal);
+Brotli-11 payload 3410 B; packed counted 4927 B.
+
+```
+practice: solved 4/10 wall=42.9s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:0 i007:0 i008:0 i009:0 i010:0
+set-a: solved 4/10 wall=26.5s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:0 i007:0 i008:0 i009:0 i010:0
+set-b: solved 4/10 wall=38.8s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:0 i007:0 i008:0 i009:0 i010:0
+set-c: solved 5/10 wall=36.4s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:1 i007:0 i008:0 i009:0 i010:0
+set-d: solved 4/10 wall=32.5s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:0 i007:0 i008:0 i009:0 i010:0
+set-e: solved 4/10 wall=63.9s exit=0  i001:1 i002:1 i003:1 i004:1 i005:0 i006:0 i007:0 i008:0 i009:0 i010:0
+practice rerun: solved 4/10 wall=41.9s (byte-compared)
+COURT FAIL
+  - set-e: set wall 63.9s over the 60s contract
+  - regression: practice i005 solved by base, missed by candidate
+  - regression: practice i006 solved by base, missed by candidate
+  - regression: practice i007 solved by base, missed by candidate
+  - regression: practice i008 solved by base, missed by candidate
+  - regression: practice i009 solved by base, missed by candidate
+  - regression: practice i010 solved by base, missed by candidate
+  - regression: set-a i005 solved by base, missed by candidate
+  - regression: set-a i006 solved by base, missed by candidate
+  - regression: set-a i007 solved by base, missed by candidate
+  - regression: set-a i008 solved by base, missed by candidate
+  - regression: set-a i009 solved by base, missed by candidate
+  - regression: set-a i010 solved by base, missed by candidate
+  - regression: set-b i005 solved by base, missed by candidate
+  - regression: set-b i006 solved by base, missed by candidate
+  - regression: set-b i007 solved by base, missed by candidate
+  - regression: set-b i008 solved by base, missed by candidate
+  - regression: set-b i009 solved by base, missed by candidate
+  - regression: set-b i010 solved by base, missed by candidate
+  - regression: set-c i005 solved by base, missed by candidate
+  - regression: set-c i007 solved by base, missed by candidate
+  - regression: set-c i008 solved by base, missed by candidate
+  - regression: set-c i009 solved by base, missed by candidate
+  - regression: set-c i010 solved by base, missed by candidate
+  - regression: set-d i005 solved by base, missed by candidate
+  - regression: set-d i006 solved by base, missed by candidate
+  - regression: set-d i007 solved by base, missed by candidate
+  - regression: set-d i008 solved by base, missed by candidate
+  - regression: set-d i009 solved by base, missed by candidate
+  - regression: set-d i010 solved by base, missed by candidate
+  - regression: set-e i005 solved by base, missed by candidate
+  - regression: set-e i006 solved by base, missed by candidate
+  - regression: set-e i007 solved by base, missed by candidate
+  - regression: set-e i009 solved by base, missed by candidate
+  - regression: set-e i010 solved by base, missed by candidate
+```
+
+**Reading of run 3 (sidE):** 28/60 → 25/60, and set-e now breaks the 60 s
+wall (63.9 s). The author's diagnosis (pickVar cost, probe burn) was
+plausible and the patches did what they claimed mechanically — nodes are
+cheaper — but zero big-tier puzzles converted, three mediums the probe
+had been quietly converting were lost (practice i006, set-b i005,
+set-e i006), and the tripled budgets mostly bought wall time. This is
+the outcome the author himself pre-registered: if the bigs still blank
+after the speed fixes, the limit is not speed — projection plus
+block-start search plateaus at the medium tier, and the next experiment
+is a different inference, not more tuning. Two independent speed
+interventions (runs 2→3) now support that reading with measurements.
+The candidate rests here unless the author takes up that experiment.
