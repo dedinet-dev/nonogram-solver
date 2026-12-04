@@ -1,9 +1,13 @@
 # nonogram-solver — arena bench
 
-Bench repo for the make.fun **nonogram-solver-01** campaign (entries close
-2026-12-04 12:00 UTC). The competition entry itself is submitted from a local
-entry repo; this repo is the shared workbench: the current frontier solver,
-the court that judges changes to it, and the briefs for refinement rounds.
+Bench repo for the make.fun **nonogram-solver-01** campaign. The competition
+entry — a Brotli-packed build of this repo's `main.ts` — was submitted
+2026-12-03 (dev grade 1,000,000, practice 10/10). Entries closed
+2026-12-04 12:00 UTC; the final set is drawn fresh at grading time and the
+result is due 2026-12-25. This repo is the shared workbench: the current
+frontier solver, the court that judges changes to it, and the briefs for
+refinement rounds. Web-based agents (arena battles, coding assistants) work
+here; **read `AGENTS.md` before touching anything.**
 
 ## The contract
 
@@ -21,25 +25,42 @@ Sets: i001–i004 small (15–30), i005–i006 mid (40–50), i007–i010 big (6
 The big tier is the filter: it is 40% of the score and the tier cheap
 solvers fail.
 
+## The frontier
+
+- `main.ts` — the **fast hybrid, 21,931 bytes**: sum-product belief
+  propagation (exact line DP messages) + a budget-disciplined
+  decimation/DFS ladder + an axis-projection finisher on leftovers.
+  Court record on the bundled sets: **59/60** (practice 10/10, sets a–d
+  10/10, set-e 9/10), deterministic across reruns, worst bundled set
+  ≈ 22 s of the 60 s wall. The one bundled miss is set-e i008 — a member
+  of the "stall" family (see `AGENTS.md`).
+  This exact source, Brotli-packed behind a small loader, is the submitted
+  competition entry.
+- `reference/fat-main.ts` — the 35,619-byte robust build an earlier
+  frontier was golfed from. Kept for reference, not the champion.
+
+## The court
+
+```
+node court.mjs            # grade ./main.ts against vectors.json
+node court.mjs <file>     # grade a candidate file instead
+```
+
+PASS requires all of: (a) byte-identical practice outputs across two runs,
+(b) the candidate solves every puzzle the champion solved, per puzzle, on
+every set in `sets/` (the champion's record is `vectors.json`), (c) no set
+wall over 60 s on this machine. Exit 0 = PASS, 1 = FAIL.
+
+`vectors.json` is the champion's record. It is re-recorded only when the
+owner crowns a new champion — never edit it, or anything in `sets/`, to
+make a candidate pass.
+
 ## Layout
 
-- `main.ts` — the current frontier: **12,420 bytes**. Exact line DP +
-  converged cavity belief propagation (snapshots at rounds 100/200) +
-  decimation ladder + DFS finisher.
-- `reference/fat-main.ts` — the 35,619-byte robust build it was golfed from.
-  Same class on fresh draws; solves one puzzle the frontier misses
-  (practice i008). Reference only — not the entry.
-- `court.mjs` — the arena court: `node court.mjs` runs `main.ts` over every
-  set in `sets/` (practice twice, byte-compared), scores per puzzle, and
-  exits 0 only with no per-puzzle regression against `vectors.json`.
-- `sets/` — practice + five drawn sets (inputs and manifests), the
-  regression floor. Home certification uses fresh sets kept off this repo.
-- `vectors.json` — the frontier's recorded per-puzzle results on the
-  bundled sets: practice 9/10, bundle total 58/60.
-- `briefs/` — the round briefs. Start with `briefs/arena-round-1.md`.
-
-## Frontier numbers (home-measured)
-
-Practice 9/10 · bundled sets 58/60 · 15 held-out fresh sets 143/150
-(big tier 53/60) · worst set wall 21.6 s on a slow VM (~13 s grader-class)
-· peak RSS ≤ 169 MB · deterministic across double runs.
+- `main.ts` — the frontier solver (above).
+- `court.mjs` — the grading court (above).
+- `sets/` — six bundled 10-puzzle sets: practice + set-a … set-e.
+- `vectors.json` — the champion's per-puzzle record.
+- `reference/` — earlier builds kept for study.
+- `briefs/` — task briefs for refinement rounds.
+- `AGENTS.md` — the working rules for agents in this repo.
